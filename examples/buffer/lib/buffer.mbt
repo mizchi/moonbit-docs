@@ -1,22 +1,27 @@
+///|
 pub struct Buffer[T] {
-  mut cap : Int
-  mut len : Int
+  mut cap : Int32
+  mut len : Int32
   mut data : Array[T]
 }
 
-pub fn Buffer::new[T : Default](capacity : Int) -> Buffer[T] {
-  { cap: capacity, len: 0, data: Array::make(capacity, T::default()) }
+///|
+pub fn[T : Default] Buffer::new(capacity : Int32) -> Buffer[T] {
+  { cap: capacity, len: 0, data: Array::make(capacity, T::default()), }
 }
 
-pub fn capacity[T](self : Buffer[T]) -> Int {
+///|
+pub fn[T] Buffer::capacity(self : Buffer[T]) -> Int32 {
   self.cap
 }
 
-pub fn length[T](self : Buffer[T]) -> Int {
+///|
+pub fn[T] Buffer::length(self : Buffer[T]) -> Int32 {
   self.len
 }
 
-pub fn op_get[T](self : Buffer[T], i : Int) -> Option[T] {
+///|
+pub fn[T] Buffer::op_get(self : Buffer[T], i : Int32) -> T? {
   if i < self.cap {
     Some(self.data[i])
   } else {
@@ -24,7 +29,8 @@ pub fn op_get[T](self : Buffer[T], i : Int) -> Option[T] {
   }
 }
 
-fn expand_size[T : Default](self : Buffer[T]) {
+///|
+fn[T : Default] Buffer::expand_size(self : Buffer[T]) -> Unit {
   let new_capacity = if self.cap != 0 {
     self.cap * 2
   } else {
@@ -40,7 +46,8 @@ fn expand_size[T : Default](self : Buffer[T]) {
   self.data = new_data
 }
 
-pub fn append[T : Default](self : Buffer[T], value : T) {
+///|
+pub fn[T : Default] Buffer::append(self : Buffer[T], value : T) -> Unit {
   if self.len >= self.cap {
     self.expand_size()
   }
@@ -48,7 +55,11 @@ pub fn append[T : Default](self : Buffer[T], value : T) {
   self.len = self.len + 1
 }
 
-pub fn truncate[T : Default](self : Buffer[T], another : Buffer[T]) {
+///|
+pub fn[T : Default] Buffer::truncate(
+  self : Buffer[T],
+  another : Buffer[T],
+) -> Unit {
   let mut index = 0
   while index < another.len {
     if self.len >= self.cap {
@@ -60,7 +71,8 @@ pub fn truncate[T : Default](self : Buffer[T], another : Buffer[T]) {
   }
 }
 
-pub fn clear[T : Default](self : Buffer[T]) {
+///|
+pub fn[T : Default] Buffer::clear(self : Buffer[T]) -> Unit {
   let mut index = 0
   while index < self.len {
     self.data[index] = T::default()
@@ -69,26 +81,28 @@ pub fn clear[T : Default](self : Buffer[T]) {
   self.len = 0
 }
 
-pub fn reset[T : Default](self : Buffer[T], capacity : Int) {
+///|
+pub fn[T : Default] Buffer::reset(self : Buffer[T], capacity : Int32) -> Unit {
   self.cap = capacity
   self.len = 0
   self.data = Array::make(capacity, T::default())
 }
 
-pub fn println[T : Show](self : Buffer[T]) {
+///|
+pub fn[T : Show] Buffer::println(self : Buffer[T]) -> Unit {
   let mut index = 0
-  print('[')
+  println('[')
   while index < self.len {
-    print(self.data[index].to_string())
+    println(self.data[index].to_string())
     index = index + 1
     if index < self.len {
-      print(',')
+      println(',')
     }
   }
   println(']')
 }
 
+///|
 fn init {
   ()
 }
-

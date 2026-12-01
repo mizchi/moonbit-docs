@@ -1,24 +1,26 @@
+///|
 struct Tetris {
   mut dead : Bool
-  mut grid : List[Array[Int]]
-  mut pice_pool : List[PIECE]
+  mut grid : @list.List[Array[Int32]]
+  mut pice_pool : @list.List[PIECE]
   mut current : PIECE
-  mut pice_x : Int
-  mut pice_y : Int
-  mut pice_shap : Array[Array[Int]]
-  mut score : Int
-  mut row_completed : Int
+  mut pice_x : Int32
+  mut pice_y : Int32
+  mut pice_shap : Array[Array[Int32]]
+  mut score : Int32
+  mut row_completed : Int32
 }
 
-pub fn reset_game(self : Tetris) -> Unit {
+///|
+pub fn Tetris::reset_game(self : Tetris) -> Unit {
   self.dead = false
   self.score = 0
   self.row_completed = 0
-  fn go(i : Int) -> List[Array[Int]] {
+  fn go(i : Int32) -> @list.List[Array[Int32]] {
     if i == grid_row_count - 1 {
-      Cons(Array::make(grid_col_count, 0), Nil)
+      @list.List::singleton(Array::make(grid_col_count, 0))
     } else {
-      Cons(Array::make(grid_col_count, 0), go(i + 1))
+      go(i + 1).prepend(Array::make(grid_col_count, 0))
     }
   }
 
@@ -26,7 +28,8 @@ pub fn reset_game(self : Tetris) -> Unit {
   self.dead = self.generate_piece()
 }
 
-pub fn generate_piece(self : Tetris) -> Bool {
+///|
+pub fn Tetris::generate_piece(self : Tetris) -> Bool {
   self.current = self.get_next_piece(true)
   self.pice_shap = self.current.pice_shap()
   self.pice_x = grid_col_count / 2 - self.pice_shap[0].length() / 2
@@ -34,13 +37,14 @@ pub fn generate_piece(self : Tetris) -> Bool {
   return check_collision(self.grid, self.pice_shap, (self.pice_x, self.pice_y))
 }
 
-pub fn get_next_piece(self : Tetris, pop : Bool) -> PIECE {
+///|
+pub fn Tetris::get_next_piece(self : Tetris, pop : Bool) -> PIECE {
   if self.pice_pool.length() == 0 {
     self.generate_piece_pool()
   }
   match self.pice_pool {
-    Nil => abort("impossible")
-    Cons(cur, n) => {
+    Empty => abort("impossible")
+    More(cur, tail=n) => {
       if pop {
         self.pice_pool = n
       }
@@ -49,8 +53,9 @@ pub fn get_next_piece(self : Tetris, pop : Bool) -> PIECE {
   }
 }
 
-pub fn generate_piece_pool(self : Tetris) -> Unit {
-  self.pice_pool = List::[
+///|
+pub fn Tetris::generate_piece_pool(self : Tetris) -> Unit {
+  self.pice_pool = @list.List([
     PIECE::I,
     PIECE::J,
     PIECE::L,
@@ -58,19 +63,20 @@ pub fn generate_piece_pool(self : Tetris) -> Unit {
     PIECE::S,
     PIECE::T,
     PIECE::Z,
-  ]
+  ])
 }
 // TODO:shuffle
 
-pub fn on_piece_collision(self : Tetris) -> Unit {
+///|
+pub fn Tetris::on_piece_collision(self : Tetris) -> Unit {
   let len_r = self.pice_shap.length()
   let len_c = self.pice_shap[0].length()
   let y = self.pice_y - 1
 
   // Add the current shap to grid
-  fn go1(l : List[Array[Int]], r : Int) {
+  fn go1(l : @list.List[Array[Int32]], r : Int32) {
     match l {
-      Cons(v, n) => {
+      More(v, tail=n) => {
         if r < y {
           return go1(n, r + 1)
         }
@@ -88,7 +94,7 @@ pub fn on_piece_collision(self : Tetris) -> Unit {
         }
         return go1(n, r + 1)
       }
-      Nil => ()
+      Empty => ()
     }
   }
 
@@ -96,12 +102,12 @@ pub fn on_piece_collision(self : Tetris) -> Unit {
 
   // Delete the complete row
   self.row_completed = 0
-  fn go2(l : List[Array[Int]]) -> List[Array[Int]] {
+  fn go2(l : @list.List[Array[Int32]]) -> @list.List[Array[Int32]] {
     match l {
-      Nil => Nil
-      Cons(v, n) =>
+      Empty => @list.List([])
+      More(v, tail=n) =>
         if v.contains(0) {
-          return Cons(v, go2(n))
+          return go2(n).prepend(v)
         } else {
           self.row_completed = self.row_completed + 1
           return go2(n)
@@ -109,7 +115,7 @@ pub fn on_piece_collision(self : Tetris) -> Unit {
     }
   }
 
-  let mut new_grid : List[Array[Int]] = Nil
+  let mut new_grid : @list.List[Array[Int32]] = @list.List([])
   new_grid = go2(self.grid)
   // 1 line == 1 score
   self.score = self.score + self.row_completed
@@ -117,7 +123,7 @@ pub fn on_piece_collision(self : Tetris) -> Unit {
   // Insert blank row at the top
   let mut i = 0
   while i < self.row_completed {
-    new_grid = Cons(Array::make(grid_col_count, 0), new_grid)
+    new_grid = new_grid.prepend(Array::make(grid_col_count, 0))
     i = i + 1
   }
   self.row_completed = 0
@@ -125,7 +131,8 @@ pub fn on_piece_collision(self : Tetris) -> Unit {
   self.dead = self.generate_piece()
 }
 
-pub fn drop_piece(self : Tetris, instant : Bool) -> Unit {
+///|
+pub fn Tetris::drop_piece(self : Tetris, instant : Bool) -> Unit {
   if instant {
     let y = get_effective_height(
       self.grid,
@@ -136,26 +143,26 @@ pub fn drop_piece(self : Tetris, instant : Bool) -> Unit {
   } else {
     self.pice_y = self.pice_y + 1
   }
-  if instant == false && check_collision(
-    self.grid,
-    self.pice_shap,
-    (self.pice_x, self.pice_y),
-  ) == false {
+  if instant == false &&
+    check_collision(self.grid, self.pice_shap, (self.pice_x, self.pice_y)) ==
+    false {
     return
   }
   self.on_piece_collision()
 }
 
-pub fn move_piece(self : Tetris, delta : Int) -> Unit {
+///|
+pub fn Tetris::move_piece(self : Tetris, delta : Int32) -> Unit {
   let mut new_x = self.pice_x + delta
-  new_x = @math.maximum(0, @math.minimum(new_x, grid_col_count - self.pice_shap[0].length()))
+  new_x = new_x.clamp(min=0, max=grid_col_count - self.pice_shap[0].length())
   if check_collision(self.grid, self.pice_shap, (new_x, self.pice_y)) {
     return
   }
   self.pice_x = new_x
 }
 
-pub fn rotate_piece(self : Tetris) -> Unit {
+///|
+pub fn Tetris::rotate_piece(self : Tetris) -> Unit {
   let r = self.pice_shap.length()
   let c = self.pice_shap[0].length()
   let new_shap = Array::make(c, Array::make(r, 0))
@@ -184,7 +191,8 @@ pub fn rotate_piece(self : Tetris) -> Unit {
   self.pice_shap = new_shap
 }
 
-pub fn step(tetris : Tetris, action : Int) -> Unit {
+///|
+pub fn step(tetris : Tetris, action : Int32) -> Unit {
   if tetris.dead {
     return
   }
@@ -202,11 +210,12 @@ pub fn step(tetris : Tetris, action : Int) -> Unit {
   tetris.drop_piece(false)
 }
 
+///|
 pub fn new() -> Tetris {
   let tetris = {
     dead: false,
-    grid: Nil,
-    pice_pool: Nil,
+    grid: @list.List([]),
+    pice_pool: @list.List([]),
     current: I,
     pice_x: 0,
     pice_y: 0,
@@ -218,6 +227,7 @@ pub fn new() -> Tetris {
   tetris
 }
 
-pub fn get_score(tetris : Tetris) -> Int {
+///|
+pub fn get_score(tetris : Tetris) -> Int32 {
   tetris.score
 }

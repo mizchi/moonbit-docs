@@ -5,7 +5,7 @@
   "scripts": {
     "deploy": "wrangler deploy",
     "dev": "wrangler dev",
-    "start": "moon build --target wasm-gc && wrangler dev",
+    "start": "moon build --target wasm-gc --release && wrangler dev",
     "test": "vitest"
   },
   "devDependencies": {

@@ -1,51 +1,56 @@
+///|
 pub let pi = 3.141592653589793
 
+///|
 pub let tau = 6.283185307179586
 
+///|
 pub let e = 2.718281828459045
 
+///|
 pub let int_min = -2147483648
 
+///|
 pub let int_max = 2147483647
 
-pub fn max[T : Compare](a : T, b : T) -> T {
+///|
+pub fn[T : Compare] max(a : T, b : T) -> T {
   if a.compare(b) >= 0 {
     return a
   }
   return b
 }
 
-pub fn min[T : Compare](a : T, b : T) -> T {
+///|
+pub fn[T : Compare] min(a : T, b : T) -> T {
   if a.compare(b) >= 0 {
     return b
   }
   return a
 }
 
-pub fn abs_int(n : Int) -> Int {
+///|
+pub fn abs_int(n : Int32) -> Int32 {
   if n.compare(0) >= 0 {
     return n
   }
   return -n
 }
 
-pub fn factorial(n : Int) -> Option[Int] {
-  fn factorial_helper(n : Int, acc : Int) -> Option[Int] {
+///|
+pub fn factorial(n : Int32) -> Int32? {
+  fn factorial_helper(n : Int32, acc : Int32) -> Int32? {
     match n {
       0 | 1 => Some(acc)
-      _ =>
-        if acc * n < 0 {
-          None
-        } else {
-          factorial_helper(n - 1, acc * n)
-        }
+      _ => if acc * n < 0 { None } else { factorial_helper(n - 1, acc * n) }
     }
   }
 
   factorial_helper(n, 1)
 }
 
-pub fn parse_int(s : String) -> Option[Int] {
+///|
+pub fn parse_int(s : String) -> Int32? {
   let char_0 = 0x30
   let char_u_a = 0x41
   let char_a = 0x61
@@ -88,7 +93,8 @@ pub fn parse_int(s : String) -> Option[Int] {
     } else {
       result_digit * radix + digit
     }
-    if not(is_negative) && result_digit < 0 || is_negative && result_digit > 0 {
+    if (not(is_negative) && result_digit < 0) ||
+      (is_negative && result_digit > 0) {
       return None
     }
     index = index + 1
@@ -96,7 +102,7 @@ pub fn parse_int(s : String) -> Option[Int] {
   return Some(result_digit)
 }
 
+///|
 fn init {
   ()
 }
-

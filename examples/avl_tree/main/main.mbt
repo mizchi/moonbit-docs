@@ -1,5 +1,6 @@
-fn init {
-  let mut v : @lib.T[Int] = Empty // Create an empty AVL tree with Int type
+///|
+fn main {
+  let mut v : @lib.T[Int32] = @lib.empty() // Create an empty AVL tree with Int type
   let iter = 30
 
   // Add values from 0 to iter-1 to the AVL tree
@@ -10,7 +11,7 @@ fn init {
   }
 
   let height = v.height()
-  println("height of the tree: \(height)")
+  println("height of the tree: \{height}")
 
   v.print_tree()
 
@@ -32,8 +33,7 @@ fn init {
 
   // Tree is empty, removal successful
   match v {
-    Empty => print("success")
-    Node(_) => print("impossible")
+    Empty => println("success")
+    Node(_) => println("impossible")
   }
 }
-

@@ -13,7 +13,7 @@ chrome version 119
 ## How to run
 
 ```bash
-moon build --target wasm-gc
+moon build --target wasm-gc --release
 python3 -m http.server 8080 # or any thing else to start a server
 ```
 

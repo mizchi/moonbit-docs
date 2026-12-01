@@ -1,0 +1,9 @@
+import {
+  "snake/lib",
+}
+
+pkgtype(kind: "executable")
+
+options(
+  link: { "wasm-gc": { "exports": [ "new", "step", "draw" ] } },
+)

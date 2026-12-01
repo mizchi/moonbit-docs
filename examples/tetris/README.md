@@ -75,9 +75,8 @@ function update(time = 0) {
   requestAnimationFrameId = requestAnimationFrame(update)
 }
 
-WebAssembly.instantiateStreaming(fetch("target/tetris.wasm"), importObject).then(
+WebAssembly.instantiateStreaming(fetch("_build/wasm-gc/release/build/lib/lib.wasm"), importObject).then(
     (obj) => {
-      obj.instance.exports._start();
       tetris_draw = obj.instance.exports["tetris/lib::draw"];
       tetris_new = obj.instance.exports["tetris/lib::new"];
       tetris_step = obj.instance.exports["tetris/lib::step"];
