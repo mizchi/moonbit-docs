@@ -1,24 +1,29 @@
-type T😯 Int
-fn 😀(self : T😯) -> Int {
+///|
+struct T😯(Int32)
+
+///|
+fn T😯::value(self : T😯) -> Int32 {
   self.0
 }
 
-pub enum 😆😆 {
-  A
-  B
+///|
+enum State😆 {
+  Actif
+  Inactif
 }
 
-fn to_string(self: 😆😆) -> String {
+///|
+fn State😆::label(self : State😆) -> String {
   match self {
-    A => "A"
-    B => "B"
+    Actif => "actif 😆"
+    Inactif => "inactif"
   }
 }
 
-test {
-  let 🤣 = T😯::T😯(3)
-  inspect(🤣.😀(), ~content="3")?
-
-  let 😆 = 😆😆::A
-  inspect(😆, ~content="A")?
+///|
+test "Unicode identifiers and text" {
+  let valeur🍀 = T😯(3)
+  inspect(valeur🍀.value(), content="3")
+  inspect(State😆::Actif.label(), content="actif 😆")
+  inspect(State😆::Inactif.label(), content="inactif")
 }

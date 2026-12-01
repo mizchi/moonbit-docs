@@ -111,12 +111,12 @@ function update(time = 0) {
 }
 
 
-WebAssembly.instantiateStreaming(fetch("target/wasm/release/build/main/main.wasm"), importObject).then(
+WebAssembly.instantiateStreaming(fetch("_build/wasm-gc/release/build/main/main.wasm"), importObject).then(
     (obj) => {
       obj.instance.exports._start();
-      snake_draw = obj.instance.exports["snake/main::draw"];
-      snake_new = obj.instance.exports["snake/main::new"];
-      snake_step = obj.instance.exports["snake/main::step"];
+      snake_draw = obj.instance.exports["draw"];
+      snake_new = obj.instance.exports["new"];
+      snake_step = obj.instance.exports["step"];
       snake = snake_new();
       requestAnimationFrameId = requestAnimationFrame(update);
     }

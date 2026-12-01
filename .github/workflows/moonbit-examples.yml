@@ -1,0 +1,38 @@
+name: MoonBit examples
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Build and test the examples
+        run: |
+          for manifest in examples/*/moon.mod; do
+            dir="$(dirname "$manifest")"
+            echo "::group::$dir"
+            moon -C "$dir" build --release
+            moon -C "$dir" test
+            echo "::endgroup::"
+          done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the Cloudflare Worker
+        run: |
+          npx --yes pnpm@8.15.9 install --frozen-lockfile
+          npx --yes pnpm@8.15.9 exec vitest run
+        working-directory: examples/cf_worker
+        env:
+          WRANGLER_SEND_METRICS: "false"

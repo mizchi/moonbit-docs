@@ -1,15 +1,18 @@
+///|
 enum Cell {
   Dead
   Alive
 }
 
+///|
 struct Universe {
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   mut cells : Array[Cell]
 }
 
-fn get_index(self : Universe, row : Int, column : Int) -> Int {
+///|
+fn Universe::get_index(self : Universe, row : Int32, column : Int32) -> Int32 {
   if row * self.width + column < self.width * self.height {
     row * self.width + column
   } else {
@@ -17,6 +20,7 @@ fn get_index(self : Universe, row : Int, column : Int) -> Int {
   }
 }
 
+///|
 pub fn new() -> Universe {
   let width = 64
   let height = 64
@@ -30,29 +34,38 @@ pub fn new() -> Universe {
     }
     idx = idx + 1
   }
-  { width, height, cells }
+  { width, height, cells, }
 }
 
-pub fn get_width(self : Universe) -> Int {
+///|
+pub fn Universe::get_width(self : Universe) -> Int32 {
   self.width
 }
 
-pub fn get_height(self : Universe) -> Int {
+///|
+pub fn Universe::get_height(self : Universe) -> Int32 {
   self.height
 }
 
-pub fn get_cells(self : Universe) -> Array[Cell] {
+///|
+pub fn Universe::get_cells(self : Universe) -> Array[Cell] {
   self.cells
 }
 
-pub fn get_cell(self : Universe, idx : Int) -> Int {
+///|
+pub fn Universe::get_cell(self : Universe, idx : Int32) -> Int32 {
   match self.cells[idx] {
     Alive => 1
     Dead => 0
   }
 }
 
-fn live_neighbor_count(self : Universe, row : Int, column : Int) -> Int {
+///|
+fn Universe::live_neighbor_count(
+  self : Universe,
+  row : Int32,
+  column : Int32,
+) -> Int32 {
   let mut count = 0
   let delta_rows = [self.height - 1, 0, 1]
   let delta_cols = [self.width - 1, 0, 1]
@@ -75,7 +88,8 @@ fn live_neighbor_count(self : Universe, row : Int, column : Int) -> Int {
   count
 }
 
-pub fn tick(self : Universe) -> Unit {
+///|
+pub fn Universe::tick(self : Universe) -> Unit {
   let next : Array[Cell] = Array::make(self.width * self.height, Dead)
   let mut r = 0
   while r < self.height {
@@ -104,7 +118,8 @@ pub fn tick(self : Universe) -> Unit {
   self.cells = next
 }
 
-pub fn to_string(self : Universe) -> String {
+///|
+pub fn Universe::to_string(self : Universe) -> String {
   let mut r = 0
   let mut cells = ""
   while r < self.height {
@@ -113,10 +128,11 @@ pub fn to_string(self : Universe) -> String {
       let idx = self.get_index(r, c)
       let cell = self.cells[idx]
       // No buffer implementation?
-      cells = cells + match cell {
-        Alive => "▅"
-        Dead => "☐"
-      }
+      cells = cells +
+        (match cell {
+          Alive => "▅"
+          Dead => "☐"
+        })
       c = c + 1
     }
     cells = cells + "\n"
@@ -124,4 +140,3 @@ pub fn to_string(self : Universe) -> String {
   }
   cells
 }
-

@@ -1,7 +1,8 @@
-fn init {
-  print_float(@lib.pi)
+///|
+fn main {
+  println(@lib.pi)
   println(@lib.max(4, 2)) // 4
-  print_float(@lib.min(1.2, 1.21)) // 1.2
+  println(@lib.min(1.2, 1.21)) // 1.2
   println(@lib.int_max) // 2147483647
   println(@lib.int_min) // -2147483648
   // 214_748
@@ -46,4 +47,3 @@ fn init {
     None => println("overflowed")
   }
 }
-

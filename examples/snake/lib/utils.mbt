@@ -1,37 +1,41 @@
-pub fn get_head(cur: List[Position]) -> Position{
-  match cur{
-    Nil => {x: 0, y: 0}
-    Cons(x, _) => x
+///|
+pub fn get_head(cur : @list.List[Position]) -> Position {
+  match cur {
+    Empty => { x: 0, y: 0, }
+    More(x, tail=_) => x
   }
 }
 
-pub fn get_tail(cur: List[Position]) -> Position{
-  fn go(list: List[Position]) -> Position{
-    match list{
-      Nil => {x: 0, y:0}
-      Cons(x, Nil) => x
-      Cons(_, xs) => go(xs)
+///|
+pub fn get_tail(cur : @list.List[Position]) -> Position {
+  fn go(list : @list.List[Position]) -> Position {
+    match list {
+      Empty => { x: 0, y: 0, }
+      More(x, tail=Empty) => x
+      More(_, tail=xs) => go(xs)
     }
   }
 
   go(cur)
 }
 
-pub fn delete_tail(cur: List[Position]) -> List[Position]{
-  fn go(list: List[Position]) -> List[Position]{
-    match list{
-      Nil => Nil
-      Cons(_, Nil) => Nil
-      Cons(x, xs) => Cons(x, go(xs))
+///|
+pub fn delete_tail(cur : @list.List[Position]) -> @list.List[Position] {
+  fn go(list : @list.List[Position]) -> @list.List[Position] {
+    match list {
+      Empty => @list.List([])
+      More(_, tail=Empty) => @list.List([])
+      More(x, tail=xs) => go(xs).prepend(x)
     }
   }
 
   go(cur)
 }
 
-pub fn length[T](now : List[T]) -> Int {
+///|
+pub fn[T] length(now : @list.List[T]) -> Int32 {
   match now {
-    Nil => 0
-    Cons(_, n) => 1 + length(n)
+    Empty => 0
+    More(_, tail=n) => 1 + length(n)
   }
 }

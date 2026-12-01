@@ -1,3 +1,4 @@
-fn init {
-  print(@lib.hello())
+///|
+fn main {
+  println(@lib.hello())
 }

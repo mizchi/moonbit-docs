@@ -51,9 +51,8 @@ const importObject = {
 ```
 Load Wasm and use `requestAnimationFrame(renderLoop)` to draw
 ```javascript
-  WebAssembly.instantiateStreaming(fetch("target/game_of_life.wasm"), importObject).then(
+  WebAssembly.instantiateStreaming(fetch("_build/wasm-gc/release/build/lib/lib.wasm"), importObject).then(
     (obj) => {
-      obj.instance.exports._start();
       const drawGrid = obj.instance.exports["game_of_life/lib::draw_grid"];
       const drawCell = obj.instance.exports["game_of_life/lib::draw_cell"];
       const universe_new = obj.instance.exports["game_of_life/lib::new"];

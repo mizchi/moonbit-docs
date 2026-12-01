@@ -1,0 +1,8 @@
+import {
+  "moonbitlang/core/list",
+}
+
+options(
+  name: "lib",
+  link: { "wasm-gc": { "exports": [ "draw", "step", "new", "get_score" ] } },
+)

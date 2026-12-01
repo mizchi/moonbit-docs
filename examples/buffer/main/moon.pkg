@@ -1,0 +1,5 @@
+import {
+  "buffer/lib",
+}
+
+pkgtype(kind: "executable")

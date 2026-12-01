@@ -5,8 +5,6 @@
 </body>
 <script>
 
-  let memory;
-
   const [log, flush] = (() => {
     let buffer = [];
     function flush() {
@@ -26,22 +24,11 @@
   const importObject = {
     spectest: {
       print_char: log
-    },
-    js_string: {
-      new: (offset, length) => {
-        const bytes = new Uint16Array(memory.buffer, offset, length);
-        const string = new TextDecoder("utf-16").decode(bytes);
-        return string
-      },
-      empty: () => { return "" },
-      log: (string) => { console.log(string) },
-      append: (s1, s2) => { return (s1 + s2) },
     }
   };
 
-  WebAssembly.instantiateStreaming(fetch("/target/wasm-gc/release/build/main/main.wasm"), importObject).then(
+  WebAssembly.instantiateStreaming(fetch("_build/wasm-gc/release/build/main/main.wasm"), importObject).then(
     (obj) => {
-      memory = obj.instance.exports["moonbit.memory"];
       obj.instance.exports._start();
       flush();
     }

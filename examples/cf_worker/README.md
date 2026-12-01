@@ -13,30 +13,31 @@ To set up a new project, just run `pnpm create cloudflare@2.5.0` and answer the 
 
 ## Adding MoonBit
 
-Create the three following files (`mood.mod.json` `moon.pkg.json` `top.mbt`) to the directory just created
+Create `moon.mod`, `moon.pkg`, and `top.mbt` in the new Worker directory.
 
-```json title=moon.mod.json
-{
-  "name": "username/hello",
-  "version": "0.1.0"
-}
+```toml title=moon.mod
+name = "username/hello"
+
+version = "0.1.0"
+
+preferred_target = "wasm-gc"
 ```
 
-```json title=moon.pkg.json
-{
-  "link": {
-    "wasm-gc": {
-      "exports": [ "fib" ]
-    }
-  }
-}
+```moonbit title=moon.pkg
+options(
+  pkgtype: { "kind": "foreign_library" },
+)
 ```
 
 ```moonbit title=top.mbt
-pub fn fib(n : Int) -> Int64 {
-  loop 0L, 1L, n {
-    a, _, 0 => a
-    a, b, n => continue b, a + b, n - 1
+///|
+#export_name("fib")
+pub fn fib(n : Int32) -> Int64 {
+  for a = 0L, b = 1L, remaining = n {
+    if remaining == 0 {
+      break a
+    }
+    continue b, a + b, remaining - 1
   }
 }
 ```
@@ -46,9 +47,8 @@ This will export a function named `fib` with the wasm-gc backend.
 ## Integrate MoonBit to worker
 - Add the following to the `src/index.ts`
   ```typescript title=src/index.ts
-  import wasm from '../target/wasm-gc/release/build/hello.wasm';
+  import wasm from '../_build/wasm-gc/release/build/hello.wasm';
   const module = await WebAssembly.instantiate(wasm);
-  module.exports._start();
 
   export interface Env {}
 
@@ -58,13 +58,13 @@ This will export a function named `fib` with the wasm-gc backend.
     }
   };
   ```
-- Modify the `start` script in `package.json` to `"start": "moon build --target wasm-gc && wrangler dev",`.
-- Append the following to `.gitignore`:
+- Modify the `start` script in `package.json` to `"start": "moon build --target wasm-gc --release && wrangler dev",`.
+- Ignore the MoonBit build and dependency directories in `.gitignore`.
 
   ```gitignore
   # MoonBit project
   
-  target/
+  _build/
   .mooncakes/
   ```
 
@@ -72,11 +72,11 @@ This will export a function named `fib` with the wasm-gc backend.
 
 Navigate to your Cloudflare worker's directory (e.g., `moonbit_cf`) and use Wrangler to start the development server.
 
-Run `pnpm i` to install the dependencies and `pnpm start`, and you should see output indicating the server is running, like this:
+Run `pnpm install` and then `pnpm start` to build the Wasm module and start the local Worker.
 
 ```shell
 > your-project@0.0.0 start /your-path/moonbit-docs/examples/cf_worker
-> moon build --target wasm-gc && wrangler dev
+> moon build --target wasm-gc --release && wrangler dev
 
 moon: no work to do
  ⛅️ wrangler 3.48.0
@@ -85,4 +85,4 @@ moon: no work to do
 [wrangler:inf] Ready on http://localhost:58966
 ```
 
-Then you can use `b` to open a browser or `x` to exit the server. The bowser should give you `Hello World! 55`;
+Then you can use `b` to open a browser or `x` to exit the server. The browser should display `Hello World! 55`.
