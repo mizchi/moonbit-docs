@@ -18,7 +18,7 @@ Create `moon.mod`, `moon.pkg`, and `top.mbt` in the new Worker directory.
 ```toml title=moon.mod
 name = "username/hello"
 
-version = "0.1.0"
+version = "0.1.1"
 
 preferred_target = "wasm-gc"
 ```
